@@ -145,7 +145,10 @@ export const transactionsAPI = {
     api.get<{
       success: boolean;
       data: { spending: Array<{ _id: string; totalAmount: number }> };
-    }>('/transactions/spending/by-category', { params }),
+    }>('/transactions/spending-by-category', { params }),
+
+  bulkCreate: (transactions: any[]) =>
+    api.post('/transactions/bulk', { transactions }),
 };
 
 // Risk Assessment API
@@ -205,8 +208,5 @@ export const mlAPI = {
   },
 };
 
-// Add to transactionsAPI
-bulkCreate: (transactions: any[]) =>
-  api.post('/transactions/bulk', { transactions })
 
 export default api;

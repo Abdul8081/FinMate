@@ -1,0 +1,19 @@
+# Requirements for running `Model/main.py`
+# Install these in your Python environment (recommended: virtualenv / venv)
+flask
+Flask-Cors
+transformers
+torch
+pandas
+openpyxl
+xlrd
+# Optional: only if your model weights use the safetensors format
+# safetensors
+
+# Notes:
+# - For PyTorch, prefer installing from the official instructions at https://pytorch.org/get-started/locally/
+#   to select the correct wheel for your OS/GPU/CUDA version. Example (CPU-only on Windows PowerShell):
+#     pip install torch --index-url https://download.pytorch.org/whl/cpu
+# - If you need GPU support, tell me your CUDA version (or whether you want me to suggest the latest stable GPU command)
+# - Save this file as Model/requirements.txt and run:
+#     pip install -r Model/requirements.txt

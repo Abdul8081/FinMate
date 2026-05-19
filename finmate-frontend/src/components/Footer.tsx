@@ -14,7 +14,7 @@ const Footer = () => {
             </span>
           </div>
           <div className="text-sm text-muted-foreground text-center md:text-right">
-            <p>© 2025 FINMATE. Smart Investment Advisory Platform.</p>
+            <p>© 2026 FINMATE. Smart Investment Advisory Platform.</p>
             <p className="mt-1">Your trusted partner in financial planning.</p>
           </div>
         </div>

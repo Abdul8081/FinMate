@@ -24,11 +24,11 @@ CORS(app, resources={
 # Load your fine-tuned model
 # -----------------------------
 
-BASE_DIR = Path(__file__).parent.resolve()   # directory where main.py lives
-save_dir = BASE_DIR / "finbert-category-model"   # relative path -> guaranteed local
+# BASE_DIR = Path(__file__).parent.resolve()   # directory where main.py lives
+# save_dir = BASE_DIR / "finbert-category-model"   # relative path -> guaranteed local
 
 
-# save_dir = r"C:\1.Mine\BNPHack\Model\finbert-category-model"
+save_dir = r"C:\1.Mine\FinMate\Model\finbert-category-model"
 
 print("🔄 Loading FinBERT model...")
 # model = AutoModelForSequenceClassification.from_pretrained(save_dir)

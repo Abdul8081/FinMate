@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { analyticsAPI, transactionsAPI } from '@/services/api';
+import { authAPI, transactionsAPI } from '@/services/api';
 import { toast } from 'sonner';
 
 const Dashboard = () => {
@@ -47,11 +47,50 @@ const Dashboard = () => {
     try {
       setLoading(true);
 
-      const dashboardResponse = await analyticsAPI.getDashboard();
-      setDashboardData(dashboardResponse.data.data);
-
+      // Fetch spending by category data
       const categoryResponse = await transactionsAPI.getSpendingByCategory();
-      const spendingData = categoryResponse.data.data.spending.map((item) => ({
+      const spendingItems = categoryResponse.data.data.spending;
+
+      // Compute Total Spending: sum of all category amounts
+      const totalSpending = spendingItems.reduce(
+        (sum: number, item: any) => sum + item.totalAmount,
+        0
+      );
+
+      // Compute Investments: amount from "Investment/Savings" category
+      const investmentCategory = spendingItems.find(
+        (item: any) => item._id === 'Investment/Savings'
+      );
+      const totalInvestments = investmentCategory
+        ? investmentCategory.totalAmount
+        : 0;
+
+      // Get monthly income from user profile
+      let monthlyIncome = 0;
+      try {
+        const userResponse = await authAPI.getMe();
+        monthlyIncome = userResponse.data.data.user.monthlyIncome || 0;
+      } catch {
+        // Fallback: try localStorage
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+          const user = JSON.parse(storedUser);
+          monthlyIncome = user.monthlyIncome || 0;
+        }
+      }
+
+      // Savings = Monthly Income - Total Spending
+      const remainingBalance = monthlyIncome - totalSpending;
+
+      setDashboardData({
+        totalSpending,
+        totalInvestments,
+        monthlyIncome,
+        remainingBalance,
+      });
+
+      // Prepare pie chart data
+      const spendingData = spendingItems.map((item: any) => ({
         name: item._id.split('/')[0] || item._id,
         value: item.totalAmount,
       }));
