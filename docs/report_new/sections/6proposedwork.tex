@@ -1,0 +1,152 @@
+\chapter{Proposed Work and Architecture}
+
+This chapter presents the detailed design and architecture of the Finmate platform. It describes the system architecture comprising the frontend, backend, and ML microservice components, followed by the implementation details of data flow. The chapter also covers the FinBERT model configuration, including its hyperparameters, output categories, tokenizer, and training data.
+
+\section{System Architecture}
+Finmate is designed using a modern microservices-oriented architecture to ensure scalability, maintainability, and separation of concerns. The system is divided into three primary components: the Frontend Client, the Backend Server, and the Machine Learning Microservice.
+
+\subsection{Frontend: Finmate Smart Client}
+The user interface is built using \textbf{React} [3] and customized with \textbf{Vite} for rapid development. The application employs \textbf{Tailwind CSS} [12] and \textbf{shadcn-ui} to deliver a highly responsive, modern, and aesthetically pleasing experience. It allows users to view their dashboard, upload transaction files (CSV/Excel), and visualize their spending categories.
+
+\subsection{Backend: Node.js and MongoDB}
+The core business logic, user authentication, and data persistence are handled by a \textbf{Node.js} [4] server running \textbf{Express} [8]. Data is stored in a \textbf{MongoDB} [7] database, accessed via Mongoose [16]. The backend provides RESTful APIs for the frontend to consume and acts as an intermediary when communicating with the ML service.
+
+\subsection{ML Microservice: Flask and FinBERT}
+To isolate the heavy computational requirements of the deep learning model, a dedicated \textbf{Flask} [9] API is implemented. This service loads the fine-tuned \textbf{FinBERT} model [1] using the Hugging Face \texttt{transformers} library [5] and PyTorch [10]. It exposes endpoints to receive transaction descriptions and returns predicted categories using batched inference for optimized performance.
+
+\subsection{Step-by-Step Data Flow}
+The complete interaction flow across all three components is as follows:
+
+\begin{enumerate}
+    \item \textbf{User uploads} a bank statement CSV/Excel file from the frontend.
+    \item \textbf{Frontend sends} the file to the Flask ML API (\texttt{POST /predict} on port 6000).
+    \item \textbf{FinBERT reads} the \texttt{Description} column and predicts a category for each row.
+    \item \textbf{Flask returns} the full data with a new \texttt{Predicted\_Category} column.
+    \item \textbf{Frontend displays} the categorised transactions and sends them to the Node.js backend.
+    \item \textbf{Backend saves} each transaction using the \texttt{Transaction} model into MongoDB.
+    \item \textbf{Backend computes} spending analysis (\texttt{SpendingAnalysis}), generates optimisation tips (\texttt{SpendingOptimization}), and produces investment recommendations\newline (\texttt{AdvisoryRecommendation}) based on risk profiles (\texttt{RiskAssessment}).
+\end{enumerate}
+
+\section{Implementation Details}
+The interaction flow begins with the user uploading a transaction file via the frontend. The file is sent to the backend, which parses the data and forwards the transaction descriptions to the ML microservice. The Flask API processes the data through the FinBERT model, predicting categories such as ``Food'', ``Transport'', ``Utilities'', etc. The predictions are returned to the backend, stored in MongoDB, and finally presented to the user on the React dashboard.
+
+\section{FinBERT Model Configuration}
+
+The fine-tuned FinBERT model used in Finmate inherits the BERT-base architecture [2]. The complete set of model hyperparameters, as defined in the saved \texttt{config.json}, is presented in Table~\ref{tab:model_params}. This table lists each architectural parameter alongside its configured value and practical meaning, providing a comprehensive view of the model's internal structure. These parameters determine the model's capacity, including the depth and width of the Transformer encoder stack, the attention mechanism configuration, and the regularization strategy applied during inference.
+
+\begin{table}[htbp]
+    \hspace{-1.5cm}
+    \caption{Exact Model Parameters of the Fine-Tuned FinBERT}
+    \label{tab:model_params}
+    \small
+    \begin{tabular}{|p{4.5cm}|c|p{7cm}|}
+        \hline
+        \textbf{Parameter} & \textbf{Value} & \textbf{Meaning} \\
+        \hline
+        Architecture & BertForSequenceClassification & BERT with a classification head on top \\
+        \hline
+        num\_hidden\_layers & 12 & 12 stacked Transformer encoder layers \\
+        \hline
+        hidden\_size & 768 & Dimension of each hidden state vector \\
+        \hline
+        num\_attention\_heads & 12 & 12 parallel attention heads per layer \newline
+        (each head = 64 dims) \\
+        \hline
+        intermediate\_size & 3072 & Feed-forward network size inside each layer  \newline
+        ($4 \times$ hidden\_size) \\
+        \hline
+        hidden\_act & gelu & Activation function  \newline
+        (Gaussian Error Linear Unit) \\
+        \hline
+        hidden\_dropout\_prob & 0.1 & 10\% dropout on hidden states \\
+        \hline
+        attention\_probs\_dropout\_prob & 0.1 & 10\% dropout on attention weights \\
+        \hline
+        max\_position\_embeddings & 512 & Maximum input sequence length (512 tokens) \\
+        \hline
+        vocab\_size & 30,522 & WordPiece tokenizer vocabulary size \\
+        \hline
+        type\_vocab\_size & 2 & Two segment types (sentence A, sentence B) \\
+        \hline
+        num\_labels & 6 & Number of output categories \\
+        \hline
+        dtype & float32 & 32-bit floating point precision \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Total Parameter Count}
+The fine-tuned FinBERT model contains approximately \textbf{110 million parameters} (BERT-base standard), plus a lightweight classification head. The parameter distribution is as follows:
+
+\begin{itemize}
+    \item \textbf{Embedding layers:} $\sim$23.4M parameters (token embeddings + positional embeddings + segment embeddings).
+    \item \textbf{12 Transformer encoder layers:} $\sim$85.1M parameters (12 $\times$ $\sim$7.1M each), where each layer comprises Multi-Head Self-Attention ($\sim$2.36M) and a Feed-Forward Network ($\sim$4.72M) with Layer Normalization.
+    \item \textbf{Classification head:} $768 \times 6 = 4,608$ parameters plus bias terms.
+\end{itemize}
+
+\noindent The saved model file (\texttt{model.safetensors}) occupies \textbf{437.97 MB} on disk, stored in the \texttt{safetensors} format [15] for safe and efficient loading.
+
+\subsection{The 6 Output Categories}
+The model classifies each transaction description into one of six predefined financial categories. These categories, along with representative examples, are presented in Table~\ref{tab:output_categories}. Each category was carefully designed to cover the major types of personal financial transactions encountered in bank statements. The label IDs (0--5) correspond to the output neurons of the classification head, and the model assigns the category with the highest predicted probability during inference.
+
+\begin{table}[htbp]
+    \centering
+    \caption{The 6 Output Categories of the FinBERT Classification Model}
+    \label{tab:output_categories}
+    \begin{tabular}{|c|l|l|}
+        \hline
+        \textbf{Label ID} & \textbf{Category} & \textbf{Examples} \\
+        \hline
+        0 & Mandatory/Utility & Electricity bill, Rent, Insurance \\
+        \hline
+        1 & Travel & Flight booking, Uber, Train ticket \\
+        \hline
+        2 & Non-Mandatory (Food/Grocery) & Swiggy, BigBasket, Amazon household \\
+        \hline
+        3 & Investment/Savings & SIP, Fixed Deposit, Mutual Fund \\
+        \hline
+        4 & Luxury/Discretionary & Jewellery, Gaming, Premium subscription \\
+        \hline
+        5 & Adjustment & Refunds, Reversals, Chargebacks \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Tokenizer}
+The model employs a \texttt{BertTokenizer} [2] based on the WordPiece tokenization algorithm. The tokenizer has a vocabulary size of 30,522 tokens and operates in lowercase mode (\texttt{do\_lower\_case: true}), meaning all input text is lowercased before tokenization. Although the maximum supported sequence length is 512 tokens, inference is performed with \texttt{max\_length=128} for efficiency, as transaction descriptions are typically short. This deliberate reduction in the context window prevents unnecessary padding overhead during batched tensor operations, substantially lowering GPU memory consumption and accelerating inference throughput. 
+
+The WordPiece algorithm handles highly irregular, abbreviated, or concatenated strings---frequently found in merchant text data---by systematically breaking out-of-vocabulary terms into smaller, statistically meaningful subword units denoted by a double-hash (\texttt{\#\#}) prefix. By mapping unknown strings to these constituent subwords, the tokenizer mitigates the classic out-of-vocabulary problem that cripples character- or word-level rule matchers. 
+
+Additionally, structural integrity is enforced during token processing by appending a classification token (\texttt{[CLS]}) at the sequence boundary to aggregate global semantic context, while a separation token (\texttt{[SEP]}) marks the conclusion of the textual string. The remaining vacant indices up to the 128-token limit are populated with padding tokens (\texttt{[PAD]}) masked out during attention calculation, ensuring uniform tensor shapes ready for parallel execution in the PyTorch pipeline.
+
+The tokenizer uses several special tokens: \texttt{[CLS]} (classification token prepended to every input), \texttt{[SEP]} (separator token), \texttt{[PAD]} (padding token), \texttt{[MASK]} (masking token used during pre-training), and \texttt{[UNK]} (unknown token for out-of-vocabulary words).
+
+For example, a typical transaction description is tokenized as follows:
+\begin{verbatim}
+Input:    "UPI-SWIGGY FOODS-123456"
+Step 1:   Lowercase -> "upi-swiggy foods-123456"
+Step 2:   WordPiece -> ["[CLS]","u","##pi","-","sw","##ig","##gy",
+                        "foods","-","123","##45","##6","[SEP]"]
+Step 3:   Pad/Truncate to max_length=128
+Step 4:   Convert to token IDs -> [101, 1057, 8197, 1011, ...]
+\end{verbatim}
+
+\subsection{Training Data}
+The FinBERT model was fine-tuned on real-world hackathon transaction data. The training dataset comprises labeled bank transaction records spanning a 14-month period, as summarized in Table 3.3. This table presents the composition of the dataset, distinguishing between labeled files (used for supervised training) and unlabeled files (used for evaluation). The 14-month span ensures diversity in transaction types across different seasons and spending patterns. Incorporating data across more than a full calendar year allows the model to capture cyclical spending anomalies, such as elevated retail utilities during winter or peak luxury and travel expenditures during holiday seasons. Prior to feeding the records into the WordPiece tokenizer, a comprehensive data-cleaning pipeline was executed to strip out unique transaction IDs, terminal reference numbers, and specific location markers. This masking phase prevents the model from overfitting to superficial alphanumeric noise and enforces strict compliance with data privacy standards by anonymizing sensitive user profiles. Furthermore, the dataset was balanced across the six core target categories to counteract natural class imbalances, ensuring that smaller categorical classes like "Adjustment" receive adequate weight distribution during backpropagation. The unlabeled records serve an equally critical role; they act as an out-of-sample evaluation bench to test the model's zero-shot generalization capabilities when confronted with completely unseen merchant descriptions. This validation strategy guarantees that the high accuracy achieved during training translates reliably into real-world production environments where vendor naming conventions change dynamically.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Training Data Summary for FinBERT Fine-Tuning}
+    \label{tab:training_data}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Data Type} & \textbf{Files} & \textbf{Period} \\
+        \hline
+        Labeled (With Category) & 14 Excel files & Jan 2025 -- Feb 2026 \\
+        \hline
+        Unlabeled (Without Category) & 14 Excel files & Jan 2025 -- Feb 2026 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\noindent Each labeled file contains the following columns: \texttt{Date}, \texttt{Description}, \texttt{Deposit}, \texttt{Withdrawal}, \texttt{Balance}, and \texttt{Category}. The fine-tuning process involved loading the pre-trained FinBERT weights [1], attaching a linear classification head ($768 \rightarrow 6$), training on the labeled transaction descriptions to predict categories, and saving the optimized weights as \texttt{model.safetensors} [15] along with \texttt{training\_args.bin}.

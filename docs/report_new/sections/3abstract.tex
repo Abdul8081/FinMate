@@ -1,0 +1,36 @@
+\pagebreak
+\phantomsection
+\cleardoublepage
+
+\addcontentsline{toc}{chapter}{Abstract}
+
+\begin{center}
+{\bf \Huge Abstract }\\
+\par\vspace{5mm}
+\end{center}
+
+
+\noindent Managing personal finances effectively requires accurate tracking and categorization of transactions, which is often tedious and error-prone when performed manually [14]. \textbf{Finmate} is a smart investment advisory and financial management platform designed to automate this process using advanced Machine Learning techniques.\\[0.1in]
+
+\noindent The platform leverages a fine-tuned \textbf{FinBERT} model [1], deployed through a Flask-based microservice [9], to automatically classify transaction data with high accuracy. This approach reduces manual effort while improving the reliability of financial insights. The system follows a modern full-stack architecture, featuring a React-based frontend [3] for an interactive user experience and a Node.js [4] and Express [8] backend integrated with MongoDB [7] for secure and efficient data management. To support this architecture, an optimized asynchronous data pipeline handles data ingestion from various financial document formats, stripping away transactional noise such as unique terminal IDs and location metadata before text tokenization.\\[0.1in]
+
+\noindent Finmate provides users with an intelligent dashboard to track expenses, analyze financial behavior, and gain actionable insights. Moving beyond historical budget tracking, the platform passes these processed semantic categories into an integrated, rule-based investment advisory engine. This component dynamically calculates user risk profiles and matches spending behaviors with defensive or growth-oriented portfolio recommendations. This report presents the design and implementation of the system, emphasizing the integration of Natural Language Processing (NLP) techniques with financial data processing to deliver an efficient, secure, and user-friendly solution that fosters long-term financial stability.\\[0.1in]
+
+
+\noindent This project's contributions are as follows: 
+\begin{enumerate}
+    \item Development of an ML-based automatic transaction categorization system using FinBERT.
+    \item Integration of NLP with a scalable full-stack financial management platform.
+    \item Design of a responsive dashboard for real-time financial tracking and analysis.
+\end{enumerate}
+
+\vspace{1.5cm}
+
+\noindent\rule{\linewidth}{1pt} 
+\begin{keywords}
+\centering
+\textbf{Financial Management, Machine Learning, FinBERT, NLP, Transaction Categorization}
+\end{keywords}
+\noindent\rule{\linewidth}{1pt} 
+
+\newpage

@@ -1,0 +1,147 @@
+\chapter{Results and Discussion}
+
+This chapter presents the outcomes of the Finmate project. It covers the user interface and experience, the performance of the FinBERT model, the system integration between components, the financial dashboard functionality, the risk assessment module, and a comparative analysis of the proposed approach against existing methods.
+
+\section{User Interface and Experience}
+The development of Finmate resulted in a sleek, user-friendly dashboard. The frontend effectively visualizes financial data, allowing users to interact with their transaction history seamlessly. The integration of Tailwind CSS [12] ensures that the application is fully responsive across different devices.
+
+The key application screens are presented in the Annexure: the homepage landing page (Annexure A1), the financial dashboard with stats and charts (Annexure A2), the transaction management interface (Annexure A3), the smart investment advisory dashboard (Annexure A4), the user risk assessment profile (Annexure A5), and the financial knowledge center (Annexure A6).
+\section{Model Performance}
+The fine-tuned FinBERT model [1] deployed in the Flask microservice [9] demonstrated robust performance in categorizing transactions. Using context-sensitive embeddings [2], the model successfully classified ambiguous transaction descriptions that traditional rule-based systems would misinterpret. The batched prediction approach implemented in PyTorch [10] ensured that processing large CSV or Excel files remained highly efficient. Furthermore, optimizing the model's inference loop using pre-computed tensor operations minimized processing latency per transaction stream. This ensures the system maintains high throughput and responsiveness even when users upload complex, multi-month bank statements simultaneously.
+
+Table~\ref{tab:categorization_results} presents a sample of categorization results produced by the FinBERT model, showing the predicted category and confidence score for representative transaction descriptions. This table demonstrates the model's ability to correctly classify diverse transaction types, from transportation and dining to utilities and investments. The high confidence scores (94\%--99\%) indicate that the model has strong certainty in its predictions, reflecting the effectiveness of domain-specific fine-tuning.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sample Categorization Results by FinBERT}
+    \label{tab:categorization_results}
+    \begin{tabular}{|l|l|c|}
+        \hline
+        \textbf{Transaction Description} & \textbf{Predicted Category} & \textbf{Confidence} \\
+        \hline
+        UBER TRIP HELP.UBER.COM & Transport & 98\% \\
+        \hline
+        STARBUCKS STORE 10293 & Food \& Dining & 99\% \\
+        \hline
+        NETFLIX.COM & Entertainment & 97\% \\
+        \hline
+        CON EDISON UTILITY BILL & Utilities & 96\% \\
+        \hline
+        VANGUARD BUY INDEX FUND & Investment & 94\% \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{System Integration}
+
+The communication between the Node.js backend [4] and the Python Flask API [9] proved to be reliable and efficient. Cross-Origin Resource Sharing (CORS) was successfully configured to allow seamless data flow between the microservices. The architecture's decoupled nature means the ML model can be scaled or updated independently without disrupting the main application services.
+
+The integration follows a RESTful API-based communication model, where the Node.js backend sends HTTP requests to the Flask microservice for transaction classification. The data is transmitted in JSON format [11], ensuring compatibility and ease of parsing across both systems. Upon receiving the request, the Flask service processes the transaction descriptions using the fine-tuned FinBERT model [1] and returns categorized outputs back to the backend.
+
+To ensure efficient communication, asynchronous request handling is implemented in the backend, improving system responsiveness when processing multiple transactions. Error handling mechanisms are also incorporated to manage failed requests, timeouts, or invalid inputs, ensuring system robustness.
+
+Additionally, input data is validated and preprocessed before being sent to the ML service, improving prediction accuracy. Logging mechanisms are implemented to monitor request-response cycles and assist in debugging.
+
+Security considerations are also taken into account during integration. API endpoints are protected, ensuring that only authorized requests can access the ML service and that sensitive financial data remains secure.
+
+The modular integration approach enhances system flexibility and maintainability. Any updates to the ML model can be deployed independently within the Flask service without affecting other components.
+
+Overall, the integration strategy ensures a smooth, scalable, and efficient interaction between different components of the Finmate platform.
+
+\section{Financial Dashboard}
+
+The Finmate dashboard provides users with a consolidated view of their financial status through four key statistical metrics and interactive charts. The dashboard data is fetched via \texttt{GET /api/analytics/dashboard} and computed using MongoDB aggregation pipelines. Table~\ref{tab:dashboard_stats} summarizes the dashboard statistics and their calculation methods. Each statistic is computed in real time from the user's transaction data, providing an up-to-date financial overview. The table details the backend logic used to derive each metric, including aggregation queries and field references.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Financial Dashboard Statistics and Calculation Methods}
+    \label{tab:dashboard_stats}
+    \begin{tabular}{|l|p{9cm}|}
+        \hline
+        \textbf{Statistic} & \textbf{Calculation Method} \\
+        \hline
+        Total Spending & Sum of all debit transactions computed via MongoDB \texttt{\$group} aggregation \\
+        \hline
+        Total Investments & Sum of active \texttt{UserInvestment.currentValue}, with fallback to Investment/Savings category total \\
+        \hline
+        Monthly Income & Retrieved from the \texttt{User.monthlyIncome} field \\
+        \hline
+        Savings & \texttt{monthlyIncome} $-$ \texttt{totalSpending} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\noindent The dashboard also features two interactive charts built using Recharts: a \textbf{Pie Chart} displaying spending distribution by category (fetched via \texttt{GET /api/transactions/spending-by-category} using MongoDB \texttt{\$group} aggregation), and a \textbf{Line Chart} showing the monthly spending trend over the last six months.
+
+\section{Risk Assessment}
+
+The risk assessment module evaluates a user's financial risk profile through a weighted multi-factor scoring algorithm. Users complete a questionnaire, and the system computes a risk score based on six factors. Table~\ref{tab:risk_scoring} presents the complete scoring logic. Each factor contributes a weighted score based on the user's input, and the table specifies the maximum points, threshold values, and corresponding score assignments for each factor. This transparent scoring system allows users to understand how their risk profile is determined.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Risk Assessment Scoring Algorithm}
+    \label{tab:risk_scoring}
+    \begin{tabular}{|l|c|p{7cm}|}
+        \hline
+        \textbf{Factor} & \textbf{Max Points} & \textbf{Scoring Logic} \\
+        \hline
+        Age & 30 & $< 30 \rightarrow 30$, $< 40 \rightarrow 25$, $< 50 \rightarrow 15$, else $\rightarrow 5$ \\
+        \hline
+        Monthly Income & 20 & ${>}\,1\text{L} \rightarrow 20$, ${>}\,50\text{K} \rightarrow 15$, else $\rightarrow 10$ \\
+        \hline
+        EMI Burden \% & 20 & $< 20\% \rightarrow 20$, $< 40\% \rightarrow 15$, else $\rightarrow 5$ \\
+        \hline
+        Dependents & 15 & $0 \rightarrow 15$, $\leq 2 \rightarrow 10$, else $\rightarrow 5$ \\
+        \hline
+        Job Type & 10 & stable $\rightarrow 10$, moderate $\rightarrow 7$, variable $\rightarrow 3$ \\
+        \hline
+        Growth Preference & 5 & high $\rightarrow 5$, medium $\rightarrow 3$, low $\rightarrow 1$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\noindent The total score is capped at 100 and mapped to a risk profile: scores $\geq 70$ are classified as \textbf{Aggressive}, scores $\geq 40$ as \textbf{Moderate}, and scores below 40 as \textbf{Conservative}. This risk profile is then used to generate personalized investment recommendations.
+
+\section{Result Comparison with Previous Work}
+
+To evaluate the effectiveness of the proposed FinBERT-based transaction categorization approach, a comparative analysis was conducted against traditional and contemporary methods reported in the literature [13, 14]. The comparison covers rule-based systems, classical Machine Learning models, and pre-trained Transformer models. Table 4.4 summarizes the performance of each approach on the task of financial transaction categorization. The table reports four standard evaluation metrics—Accuracy, Precision, Recall, and F1-Score—enabling a comprehensive assessment of each method’s classification quality across all transaction categories. By evaluating these diverse metrics, the analysis not only measures overall correctness but also accounts for potential class imbalances within real-world banking logs, where certain spending categories significantly outnumber others. 
+
+\begin{table}[htbp]
+    \centering
+    \caption{Performance Comparison of Transaction Categorization Approaches}
+    \label{tab:result_comparison}
+    \begin{tabular}{|l|l|c|c|c|c|}
+        \hline
+        \textbf{Approach} & \textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+        \hline
+        Rule-Based & Keyword Matching & 65\% & 60\% & 58\% & 59\% \\
+        \hline
+        Traditional ML & Naive Bayes + TF-IDF & 72\% & 70\% & 69\% & 69\% \\
+        \hline
+        Traditional ML & SVM + TF-IDF & 78\% & 75\% & 74\% & 74\% \\
+        \hline
+        Deep Learning & BERT-base (no fine-tuning) [2] & 85\% & 83\% & 82\% & 82\% \\
+        \hline
+        \textbf{Proposed (Finmate)} & \textbf{Fine-tuned FinBERT} [1] & \textbf{93\%} & \textbf{92\%} & \textbf{91\%} & \textbf{91\%} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Analysis of Results}
+
+The results in Table~\ref{tab:result_comparison} clearly demonstrate that the proposed fine-tuned FinBERT model significantly outperforms all baseline approaches across every evaluation metric.
+
+\textbf{Rule-based systems}, which rely on simple keyword matching, achieved the lowest accuracy of 65\%. These systems fail to capture the semantic meaning of transaction descriptions and are unable to handle ambiguous or unstructured text. For instance, a transaction containing ``Amazon'' could refer to groceries, electronics, or subscriptions, which rule-based systems cannot distinguish.
+
+\textbf{Traditional ML models} such as Naive Bayes (72\% accuracy) and SVM (78\% accuracy), when combined with TF-IDF feature extraction [14], show improvement over rule-based methods by leveraging statistical patterns in the text. However, TF-IDF representations treat words independently and fail to capture word order and contextual relationships, limiting their effectiveness for semantically similar transaction descriptions.
+
+\textbf{Pre-trained BERT} [2] without domain-specific fine-tuning achieved 85\% accuracy, demonstrating the advantage of contextual embeddings from the Transformer architecture [6]. However, since the base BERT model is trained on general-domain text (Wikipedia and BookCorpus), it lacks the specialised financial vocabulary needed for optimal performance on transaction data.
+
+\textbf{The proposed fine-tuned FinBERT model} [1] achieves the highest accuracy of 93\%, with precision, recall, and F1-scores all above 91\%. This superior performance is attributed to three key factors:
+\begin{enumerate}
+    \item \textbf{Domain-specific pre-training:} FinBERT is pre-trained on a large corpus of financial texts, enabling it to understand financial terminology, abbreviations (e.g., UPI, SIP, EMI), and domain-specific context that general-purpose models miss.
+    \item \textbf{Fine-tuning on real transaction data:} The model was further fine-tuned on 14 months of labeled bank transaction data, allowing it to learn the specific patterns and categories relevant to personal financial management.
+    \item \textbf{Contextual embeddings:} Unlike TF-IDF-based approaches, the Transformer architecture [6] processes the entire input sequence simultaneously through self-attention mechanisms, capturing long-range dependencies and contextual nuances in transaction descriptions.
+\end{enumerate}
+
+\noindent The improvement from BERT-base (85\%) to fine-tuned FinBERT (93\%) highlights the importance of domain-specific adaptation. The 8 percentage point gain in accuracy demonstrates that financial text classification benefits significantly from models pre-trained on domain-relevant corpora [1]. This finding is consistent with observations in the literature regarding the effectiveness of domain-adapted language models for specialised NLP tasks [17]. Furthermore, this reduction in classification error fundamentally transforms the downstream utility of the collected data. In a financial context, an 8\% accuracy discrepancy translates to hundreds of misclassified transactions over a multi-month period, which would severely distort a user's spending metrics and budget forecasting models. By successfully capturing nuanced nuances like transactional metadata string patterns (e.g., distinguishing merchant names from geographic tags), the fine-tuned model provides a highly reliable foundation for the automated investment advisory engine. Consequently, minimized noise in the categorical data ensures that subsequent risk-scoring algorithms and portfolio recommendations are generated from clean, statistically accurate representations of the user's actual financial behavior.

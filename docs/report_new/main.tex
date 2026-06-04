@@ -1,0 +1,78 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt,a4paper]{report}
+\usepackage[pagestyles]{titlesec}
+\input{file-setup}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+% ---- Front Matter (roman numerals: i, ii, iii, ...) ----
+\pagenumbering{roman}
+
+% Front Title Page
+\input{front}
+
+% All other pages in sections folder
+% Copyright Page
+\input{sections/copyright}
+% ---- Suppress page numbers for front matter entries in ToC ----
+\cftpagenumbersoff{chapter}
+
+\input{sections/1declaration}
+\input{sections/2acknow}
+\input{sections/3abstract}
+
+
+% ---- ToC: show numbered chapters as "Chapter X - Title" ----
+\renewcommand{\cftchappresnum}{Chapter }
+\renewcommand{\cftchapaftersnum}{ - }
+\renewcommand{\cftchapnumwidth}{6em}
+
+% Chapter format: "Chapter X" on first line, title on second line, both centered
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\fontsize{16pt}{19pt}\selectfont\centering}
+  {Chapter \thechapter}
+  {0.5em}
+  {}
+\titlespacing*{\chapter}{0pt}{-10pt}{1cm}
+
+% Section format: 14pt bold
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{14pt}{17pt}\selectfont}
+  {\thesection}{1em}{}
+
+% Subsection format: 12pt bold
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12pt}{15pt}\selectfont}
+  {\thesubsection}{1em}{}
+
+% Change name of TOC by replacing - {Table of Contents}
+\renewcommand{\contentsname}{Table of Contents}
+\vspace*{-2cm}
+\tableofcontents
+\newpage
+
+% List of figures and Tables in one page - Uncomment the minipage
+% \begin{minipage}{\textwidth}
+\listoffigures
+\thispagestyle{empty}
+\listoftables
+\thispagestyle{empty}
+% \end{minipage}
+
+% ---- Re-enable page numbers for chapters and start arabic numbering ----
+\cftpagenumberson{chapter}
+\newpage
+\pagenumbering{arabic}
+
+\input{sections/4introduction}
+\input{sections/5relatedwork}
+\input{sections/6proposedwork}
+\input{sections/7results}
+\input{sections/8conclusion}
+% Bibliograpy
+\input{sections/ref}
+% Annexure
+\input{sections/extra}
+
+\end{document}

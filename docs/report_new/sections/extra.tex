@@ -1,0 +1,399 @@
+% \chapter*{Annexure}
+% \addcontentsline{toc}{chapter}{Annexure}
+
+% \section*{A. Setup Instructions}
+% \begin{verbatim}
+% 1. Clone the repository.
+% 2. For Frontend: Navigate to `finmate-smart-client`, run `npm i` and `npm run dev`.
+% 3. For Backend: Navigate to `finmate-backend`, run `npm i` and `npm run dev`.
+% 4. For ML Model: Navigate to `Model`, install dependencies `pip install - r 
+% requirements.txt`, and run `python main.py`.
+% \end{verbatim}
+
+% \section*{B. API Endpoints}
+
+% \subsection*{B.1 ML Microservice (Flask -- Port 6000)}
+% The Flask ML microservice runs on port 6000 and provides endpoints for model health checks and transaction categorization predictions. Table~\ref{tab:ml_endpoints} lists all available endpoints.
+
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Flask ML Microservice API Endpoints}
+%     \label{tab:ml_endpoints}
+%     \begin{tabular}{|l|l|p{7cm}|}
+%         \hline
+%         \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+%         \hline
+%         GET & \texttt{/} & Home route -- returns service status and model information \\
+%         \hline
+%         GET & \texttt{/health} & Health check -- confirms model is loaded and ready \\
+%         \hline
+%         POST & \texttt{/predict} & Accepts CSV/Excel file upload (multipart), runs FinBERT inference, and returns JSON with predicted categories \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \subsection*{B.2 Backend Server (Node.js/Express -- Port 5000)}
+% The Node.js backend server runs on port 5000 and exposes RESTful APIs for authentication, transaction management, analytics, risk assessment, and investment features. The following tables detail each route group.
+
+% \textbf{Authentication Routes (\texttt{/api/auth}):}
+% Table~\ref{tab:auth_endpoints} lists the authentication endpoints for user registration, login, and session management.
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Authentication API Endpoints}
+%     \label{tab:auth_endpoints}
+%     \begin{tabular}{|l|l|p{7cm}|}
+%         \hline
+%         \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+%         \hline
+%         POST & \texttt{/api/auth/register} & Register a new user (name, email, password) \\
+%         \hline
+%         POST & \texttt{/api/auth/login} & Authenticate user and return JWT token \\
+%         \hline
+%         GET & \texttt{/api/auth/me} & Get current authenticated user profile \\
+%         \hline
+%         POST & \texttt{/api/auth/logout} & Invalidate current session \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \textbf{Transaction Routes (\texttt{/api/transactions}):}
+% Table~\ref{tab:transaction_endpoints} lists the endpoints for creating, reading, updating, and deleting transactions, as well as bulk import and category-based spending aggregation.
+
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Transaction Management API Endpoints}
+%     \label{tab:transaction_endpoints}
+%     \begin{tabular}{|l|l|p{6.5cm}|}
+%         \hline
+%         \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+%         \hline
+%         GET & \texttt{/api/transactions} & List user's transactions (paginated, filterable by category and date) \\
+%         \hline
+%         POST & \texttt{/api/transactions} & Create a single transaction \\
+%         \hline
+%         POST & \texttt{/api/transactions/bulk} & Bulk create transactions from ML predictions \\
+%         \hline
+%         GET & \texttt{/api/transactions/:id} & Get a single transaction by ID \\
+%         \hline
+%         PUT & \texttt{/api/transactions/:id} & Update a transaction \\
+%         \hline
+%         DELETE & \texttt{/api/transactions/:id} & Delete a transaction \\
+%         \hline
+%         GET & \texttt{/api/transactions/spending-by-category} & Aggregated spending grouped by category \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \textbf{Analytics, Risk Assessment, and Other Routes:}
+% Table~\ref{tab:other_endpoints} consolidates the remaining endpoints for dashboard analytics, risk assessment, investment management, personalized recommendations, and user profile updates.
+
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Analytics, Risk Assessment, Investment, and User API Endpoints}
+%     \label{tab:other_endpoints}
+%     \begin{tabular}{|l|l|p{6cm}|}
+%         \hline
+%         \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+%         \hline
+%         GET & \texttt{/api/analytics/dashboard} & Dashboard statistics (spending, investments, income, savings) \\
+%         \hline
+%         POST & \texttt{/api/risk-assessments} & Submit risk assessment questionnaire \\
+%         \hline
+%         GET & \texttt{/api/risk-assessments/latest} & Get user's latest risk profile \\
+%         \hline
+%         GET & \texttt{/api/investments} & List available investment products \\
+%         \hline
+%         POST & \texttt{/api/investments} & Create a new user investment \\
+%         \hline
+%         POST & \texttt{/api/recommendations/generate} & Generate personalized investment recommendations \\
+%         \hline
+%         GET & \texttt{/api/recommendations} & Get user's recommendations \\
+%         \hline
+%         PUT & \texttt{/api/recommendations/:id/accept} & Accept a recommendation \\
+%         \hline
+%         PUT & \texttt{/api/users/profile} & Update user profile (name, email, phone, income) \\
+%         \hline
+%         POST & \texttt{/api/ml/predict} & Proxy route -- forwards file to Flask ML service \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \subsection*{B.3 Frontend Routes (React -- Port 8080)}
+% The React frontend client runs on port 8080 and provides client-side routing for all user-facing pages. Table~\ref{tab:frontend_routes} lists the available routes and their corresponding page components.
+
+% \begin{table}[htbp]
+%     \centering
+%     \caption{Frontend Client-Side Routes}
+%     \label{tab:frontend_routes}
+%     \begin{tabular}{|l|l|p{6.5cm}|}
+%         \hline
+%         \textbf{Route} & \textbf{Page Component} & \textbf{Purpose} \\
+%         \hline
+%         \texttt{/} & Home & Landing page with platform overview \\
+%         \hline
+%         \texttt{/login} & Login & JWT-based user authentication \\
+%         \hline
+%         \texttt{/signup} & Signup & New user registration \\
+%         \hline
+%         \texttt{/dashboard} & Dashboard & Financial overview with stat cards and charts \\
+%         \hline
+%         \texttt{/transactions} & Transactions & Upload files and view transaction history \\
+%         \hline
+%         \texttt{/risk-assessment} & RiskAssessment & Risk profiling questionnaire \\
+%         \hline
+%         \texttt{/advisory} & Advisory & Investment recommendations \\
+%         \hline
+%         \texttt{/knowledge} & Knowledge & Financial education content \\
+%         \hline
+%         \texttt{/profile} & Profile & User account management \\
+%         \hline
+%         \texttt{*} & NotFound & 404 fallback page \\
+%         \hline
+%     \end{tabular}
+% \end{table}
+
+% \newpage
+% \section*{C. Application Screenshots}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/homepage.png}\\[0.3cm]
+%     \textbf{Annexure A1: Finmate Homepage Dashboard}
+% \end{center}
+% \vspace{1cm}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/dashboard.png}\\[0.3cm]
+%     \textbf{Annexure A2: Financial Dashboard with Stats and Charts}
+% \end{center}
+% \vspace{1cm}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/transaction.png}\\[0.3cm]
+%     \textbf{Annexure A3: Transaction Management Interface}
+% \end{center}
+% \vspace{1cm}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/advisory.png}\\[0.3cm]
+%     \textbf{Annexure A4: Smart Investment Advisory Dashboard}
+% \end{center}
+% \vspace{1cm}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/risk_assessment.png}\\[0.3cm]
+%     \textbf{Annexure A5: User Risk Assessment Profile}
+% \end{center}
+% \vspace{1cm}
+
+% \begin{center}
+%     \includegraphics[width=0.9\textwidth]{images/knowledge_center.png}\\[0.3cm]
+%     \textbf{Annexure A6: Financial Knowledge Center}
+% \end{center}
+
+
+\chapter*{Annexure}
+\addcontentsline{toc}{chapter}{Annexure}
+
+\section*{A. Setup Instructions}
+\begin{verbatim}
+1. Clone the repository.
+2. For Frontend: Navigate to `finmate-smart-client`, run `npm i` and `npm run dev`.
+3. For Backend: Navigate to `finmate-backend`, run `npm i` and `npm run dev`.
+4. For ML Model: Navigate to `Model`, install dependencies `pip install - r 
+requirements.txt`, and run `python main.py`.
+\end{verbatim}
+
+\section*{B. API Endpoints}
+
+\subsection*{B.1 ML Microservice (Flask -- Port 6000)}
+The Flask ML microservice runs on port 6000 and provides endpoints for model health checks and transaction categorization predictions. Table~\ref{tab:ml_endpoints} lists all available endpoints.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Flask ML Microservice API Endpoints}
+    \label{tab:ml_endpoints}
+    \begin{tabular}{|l|l|p{7cm}|}
+        \hline
+        \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+        \hline
+        GET & \texttt{/} & Home route -- returns service status and model information \\
+        \hline
+        GET & \texttt{/health} & Health check -- confirms model is loaded and ready \\
+        \hline
+        POST & \texttt{/predict} & Accepts CSV/Excel file upload (multipart), runs FinBERT inference, and returns JSON with predicted categories \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection*{B.2 Backend Server (Node.js/Express -- Port 5000)}
+The Node.js backend server runs on port 5000 and exposes RESTful APIs for authentication, transaction management, analytics, risk assessment, and investment features. The following tables detail each route group.
+
+\textbf{Authentication Routes (\texttt{/api/auth}):}
+Table~\ref{tab:auth_endpoints} lists the authentication endpoints for user registration, login, and session management.
+\begin{table}[htbp]
+    \centering
+    \caption{Authentication API Endpoints}
+    \label{tab:auth_endpoints}
+    \begin{tabular}{|l|l|p{7cm}|}
+        \hline
+        \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+        \hline
+        POST & \texttt{/api/auth/register} & Register a new user (name, email, password) \\
+        \hline
+        POST & \texttt{/api/auth/login} & Authenticate user and return JWT token \\
+        \hline
+        GET & \texttt{/api/auth/me} & Get current authenticated user profile \\
+        \hline
+        POST & \texttt{/api/auth/logout} & Invalidate current session \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Transaction Routes (\texttt{/api/transactions}):}
+Table~\ref{tab:transaction_endpoints} lists the endpoints for creating, reading, updating, and deleting transactions, as well as bulk import and category-based spending aggregation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Transaction Management API Endpoints}
+    \label{tab:transaction_endpoints}
+    \begin{tabular}{|l|l|p{6.5cm}|}
+        \hline
+        \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+        \hline
+        GET & \texttt{/api/transactions} & List user's transactions (paginated, filterable by category and date) \\
+        \hline
+        POST & \texttt{/api/transactions} & Create a single transaction \\
+        \hline
+        POST & \texttt{/api/transactions/bulk} & Bulk create transactions from ML predictions \\
+        \hline
+        GET & \texttt{/api/transactions/:id} & Get a single transaction by ID \\
+        \hline
+        PUT & \texttt{/api/transactions/:id} & Update a transaction \\
+        \hline
+        DELETE & \texttt{/api/transactions/:id} & Delete a transaction \\
+        \hline
+        GET & \texttt{/api/transactions/spending-by-category} & Aggregated spending grouped by category \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Analytics, Risk Assessment, and Other Routes:}
+Table~\ref{tab:other_endpoints} consolidates the remaining endpoints for dashboard analytics, risk assessment, investment management, personalized recommendations, and user profile updates.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Analytics, Risk Assessment, Investment, and User API Endpoints}
+    \label{tab:other_endpoints}
+    \begin{tabular}{|l|l|p{6cm}|}
+        \hline
+        \textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+        \hline
+        GET & \texttt{/api/analytics/dashboard} & Dashboard statistics (spending, investments, income, savings) \\
+        \hline
+        POST & \texttt{/api/risk-assessments} & Submit risk assessment questionnaire \\
+        \hline
+        GET & \texttt{/api/risk-assessments/latest} & Get user's latest risk profile \\
+        \hline
+        GET & \texttt{/api/investments} & List available investment products \\
+        \hline
+        POST & \texttt{/api/investments} & Create a new user investment \\
+        \hline
+        POST & \texttt{/api/recommendations/generate} & Generate personalized investment recommendations \\
+        \hline
+        GET & \texttt{/api/recommendations} & Get user's recommendations \\
+        \hline
+        PUT & \texttt{/api/recommendations/:id/accept} & Accept a recommendation \\
+        \hline
+        PUT & \texttt{/api/users/profile} & Update user profile (name, email, phone, income) \\
+        \hline
+        POST & \texttt{/api/ml/predict} & Proxy route -- forwards file to Flask ML service \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection*{B.3 Frontend Routes (React -- Port 8080)}
+The React frontend client runs on port 8080 and provides client-side routing for all user-facing pages. Table~\ref{tab:frontend_routes} lists the available routes and their corresponding page components.These routes are protected using specialized routing components that check for valid JSON Web Tokens (JWT) in local storage, automatically redirecting unauthenticated users to the login page. Furthermore, the client employs lazy loading for non-critical page components to optimize initial bundle size and decrease loading times. This ensures a seamless, responsive Single Page Application (SPA) experience while maintaining strict access control across administrative and dashboard views.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Frontend Client-Side Routes}
+    \label{tab:frontend_routes}
+    \begin{tabular}{|l|l|p{6.5cm}|}
+        \hline
+        \textbf{Route} & \textbf{Page Component} & \textbf{Purpose} \\
+        \hline
+        \texttt{/} & Home & Landing page with platform overview \\
+        \hline
+        \texttt{/login} & Login & JWT-based user authentication \\
+        \hline
+        \texttt{/signup} & Signup & New user registration \\
+        \hline
+        \texttt{/dashboard} & Dashboard & Financial overview with stat cards and charts \\
+        \hline
+        \texttt{/transactions} & Transactions & Upload files and view transaction history \\
+        \hline
+        \texttt{/risk-assessment} & RiskAssessment & Risk profiling questionnaire \\
+        \hline
+        \texttt{/advisory} & Advisory & Investment recommendations \\
+        \hline
+        \texttt{/knowledge} & Knowledge & Financial education content \\
+        \hline
+        \texttt{/profile} & Profile & User account management \\
+        \hline
+        \texttt{*} & NotFound & 404 fallback page \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+\section*{C. Application Screenshots}
+
+% Temporarily rename figure label to "Annexure" and numbering to A1, A2, ...
+\renewcommand{\figurename}{Annexure}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/homepage.png}
+    \caption{Finmate Homepage Dashboard}
+    \label{annex:A1}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/dashboard.png}
+    \caption{Financial Dashboard with Stats and Charts}
+    \label{annex:A2}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/transaction.png}
+    \caption{Transaction Management Interface}
+    \label{annex:A3}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/advisory.png}
+    \caption{Smart Investment Advisory Dashboard}
+    \label{annex:A4}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/risk_assessment.png}
+    \caption{User Risk Assessment Profile}
+    \label{annex:A5}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/knowledge_center.png}
+    \caption{Financial Knowledge Center}
+    \label{annex:A6}
+\end{figure}
+
+% Restore original figure naming
+\renewcommand{\figurename}{Figure}
