@@ -1,19 +1,22 @@
-const { verifyToken } = require('../config/jwt');
-const User = require('../models/User');
+const { verifyToken } = require("../config/jwt");
+const User = require("../models/User");
 
 const protect = async (req, res, next) => {
   try {
     let token;
 
     // Check for token in headers
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
     }
 
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: 'Not authorized, no token provided'
+        message: "Not authorized, no token provided",
       });
     }
 
@@ -21,12 +24,12 @@ const protect = async (req, res, next) => {
     const decoded = verifyToken(token);
 
     // Get user from token
-    req.user = await User.findById(decoded.userId).select('-password');
+    req.user = await User.findById(decoded.userId).select("-password");
 
     if (!req.user || !req.user.isActive) {
       return res.status(401).json({
         success: false,
-        message: 'User not found or inactive'
+        message: "User not found or inactive",
       });
     }
 
@@ -34,7 +37,7 @@ const protect = async (req, res, next) => {
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: 'Not authorized, token invalid or expired'
+      message: "Not authorized, token invalid or expired",
     });
   }
 };
